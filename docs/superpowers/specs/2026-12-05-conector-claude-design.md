@@ -1,6 +1,6 @@
 # Conector do Claude (MCP) — Design
 
-Subprojeto pedido pelo Gabriel em 05/12, **aguardando aprovação**. O objetivo é falar com o Claude (chat, app do celular, voz) e ele registrar no ProtocoloApp: check-in da manhã e da noite, marcações de Hoje, cardio e desvios da dieta. Também dá para perguntar como está o dia e o ciclo. O Claude ainda espelha cada registro na planilha "MeuProtocolo" (Google Sheets) pelo conector do Google Sheets da conta dele, sem código novo no servidor para isso.
+Subprojeto pedido e aprovado pelo Gabriel em 05/12. O objetivo é falar com o Claude (chat, app do celular, voz) e ele registrar no ProtocoloApp: check-in da manhã e da noite, marcações de Hoje, cardio e desvios da dieta. Também dá para perguntar como está o dia e o ciclo. O Claude ainda espelha cada registro na planilha "MeuProtocolo" (Google Sheets) pelo conector do Google Sheets da conta dele, sem código novo no servidor para isso.
 
 Decisões do Gabriel (05/12):
 - **Acesso por OAuth no próprio app:** ao conectar, o Claude abre a tela de login do ProtocoloApp. Não se usa token fixo na URL.

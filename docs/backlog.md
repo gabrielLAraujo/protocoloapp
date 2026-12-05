@@ -7,7 +7,7 @@ Itens pedidos e ainda não especificados. Cada um vira spec + plano quando entra
 - **Conector do Claude (MCP)** (branch `feat/conector-claude`): falar com o Claude e ele registrar check-ins, marcações de
   Hoje, cardio e desvios, e consultar o dia e o ciclo, com login OAuth no próprio app e a tela Conexões para desconectar
   ([spec](superpowers/specs/2026-12-05-conector-claude-design.md), [plano](superpowers/plans/2026-12-05-conector-claude.md)).
-  Aguardando aprovação da spec.
+  Spec aprovada em 05/12; implementação pendente.
 
 ## Feito
 
