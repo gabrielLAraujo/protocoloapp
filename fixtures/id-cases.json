@@ -1,0 +1,62 @@
+{
+  "_comment": "Deterministic ids shared by the front (frontend/src/data/ids.ts) and the server (CheckinIds, AdherenceIds). Fictitious users.",
+  "checkins": [
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "date": "2026-01-31",
+      "id": "4052f880-c93b-543a-bd91-ba3f03c6ec1b"
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "date": "2026-02-01",
+      "id": "fd5d2ed8-4a55-5402-b874-0e4b13f312c8"
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000002",
+      "date": "2026-01-31",
+      "id": "12f9ea67-7c7b-5ff3-aefa-f81f2810c134"
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000002",
+      "date": "2027-12-05",
+      "id": "2329f99d-4bb5-5dee-966d-d03fcff06c40"
+    }
+  ],
+  "adherence": [
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "date": "2026-01-31",
+      "target_type": "meal",
+      "target_key": "ref1",
+      "id": "b963520b-0287-51bf-ab9e-9a3e7b7bfbeb"
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "date": "2026-01-31",
+      "target_type": "protocol_item",
+      "target_key": "item_a-1",
+      "id": "47ce6120-26dd-59b5-bcc4-e48edb7afbd0"
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000001",
+      "date": "2026-01-31",
+      "target_type": "checkin",
+      "target_key": "checkin_morning",
+      "id": "201c8cb3-fb8e-56f4-bf89-4d5f33f74080"
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000002",
+      "date": "2026-02-01",
+      "target_type": "cardio",
+      "target_key": "cardio",
+      "id": "fa781a2c-8eb0-5dce-88a0-fac51be83f2d"
+    },
+    {
+      "user_id": "00000000-0000-4000-8000-000000000002",
+      "date": "2026-02-01",
+      "target_type": "protocol_item",
+      "target_key": "x:y_z",
+      "id": "e28361a3-b482-5137-9797-c708dacbeb81"
+    }
+  ]
+}
