@@ -73,6 +73,9 @@ public static class McpReadTools
         ArgumentNullException.ThrowIfNull(context);
 
         var db = context.Db;
+        // A protocol activated before the cycles existed gets its cycle now (idempotent; the reminders do the same).
+        await UpdateCycles.EnsureForActiveProtocolAsync(db, context.UserId, context.Clock, ct);
+        db.ChangeTracker.Clear();
         var cycle = await db.UpdateCycles.AsNoTracking()
             .Where(c => c.UserId == context.UserId && c.DeletedAt == null)
             .OrderBy(c => c.Status == UpdateCycleStatus.Sent)
