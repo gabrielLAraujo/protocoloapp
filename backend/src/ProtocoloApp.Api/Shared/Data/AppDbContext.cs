@@ -6,6 +6,7 @@ using ProtocoloApp.Api.Features.DietDeviations;
 using ProtocoloApp.Api.Features.ExerciseCatalog;
 using ProtocoloApp.Api.Features.Files;
 using ProtocoloApp.Api.Features.Integrations.Hevy;
+using ProtocoloApp.Api.Features.OAuth;
 using ProtocoloApp.Api.Features.Plans;
 using ProtocoloApp.Api.Features.Push;
 using ProtocoloApp.Api.Features.Today;
@@ -57,6 +58,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<HevyConnection> HevyConnections => Set<HevyConnection>();
 
     public DbSet<HevyExerciseLink> HevyExerciseLinks => Set<HevyExerciseLink>();
+
+    public DbSet<OAuthClient> OAuthClients => Set<OAuthClient>();
+
+    public DbSet<OAuthAuthorizationCode> OAuthAuthorizationCodes => Set<OAuthAuthorizationCode>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

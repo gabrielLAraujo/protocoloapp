@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using ProtocoloApp.Api.Shared.Data;
 
 namespace ProtocoloApp.Api.Features.Auth;
 

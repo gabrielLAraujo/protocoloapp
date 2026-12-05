@@ -21,4 +21,7 @@ public class RefreshToken
 
     /// <summary>The token issued when this one was rotated, if it was.</summary>
     public Guid? ReplacedById { get; set; }
+
+    /// <summary>The OAuth client (MCP connector) the family was issued to; null for the app's own sessions.</summary>
+    public Guid? OAuthClientId { get; set; }
 }
