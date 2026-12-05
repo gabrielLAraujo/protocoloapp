@@ -65,6 +65,7 @@ public static class AuthSetup
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<TokenService>();
+        services.AddScoped<CredentialChecker>();
 
         return services;
     }

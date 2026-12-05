@@ -11,6 +11,7 @@ public static class SyncSetup
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<SyncHandlerRegistry>();
+        services.AddScoped<SyncPushService>();
         services.AddSingleton<IValidator<SyncPushRequest>, SyncPushRequestValidator>();
         return services;
     }
