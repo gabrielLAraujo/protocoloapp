@@ -80,7 +80,19 @@ describe('service worker', () => {
     expect(workbox.calls[1]).toEqual(['cleanupOutdatedCaches'])
     expect(workbox.calls[2]).toEqual(['registerRoute', { handler: { boundTo: '/index.html' }, options: { denylist: NAVIGATE_FALLBACK_DENYLIST } }])
     expect(workbox.calls).toHaveLength(4)
-    expect(NAVIGATE_FALLBACK_DENYLIST.map(String)).toEqual(['/^\\/api\\//', '/^\\/health/', '/^\\/openapi/', '/^\\/scalar/'])
+    expect(NAVIGATE_FALLBACK_DENYLIST.map(String)).toEqual([
+      '/^\\/api\\//',
+      '/^\\/health/',
+      '/^\\/openapi/',
+      '/^\\/scalar/',
+      '/^\\/oauth\\//',
+      '/^\\/\\.well-known\\//',
+      '/^\\/mcp(\\/|$)/',
+    ])
+    // The connector's server pages always reach the network.
+    for (const path of ['/oauth/authorize', '/.well-known/oauth-authorization-server', '/mcp'])
+      expect(NAVIGATE_FALLBACK_DENYLIST.some((r) => r.test(path))).toBe(true)
+    expect(NAVIGATE_FALLBACK_DENYLIST.some((r) => r.test('/hoje'))).toBe(false)
   })
 
   it('caches the exercise GIFs cache-first, limited by count and age', () => {
