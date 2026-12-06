@@ -16,6 +16,7 @@ import { LoginPage } from './features/login/LoginPage'
 import { DiagnosticsPage } from './features/settings/DiagnosticsPage'
 import { HevyExercisesPage } from './features/settings/hevy/HevyExercisesPage'
 import { HevySettingsPage } from './features/settings/hevy/HevySettingsPage'
+import { ConnectionsPage } from './features/settings/connections/ConnectionsPage'
 import { QuestionnaireTemplatePage } from './features/settings/QuestionnaireTemplatePage'
 import { SchedulePage } from './features/settings/SchedulePage'
 import { SettingsPage } from './features/settings/SettingsPage'
@@ -51,6 +52,7 @@ export const routes: RouteObject[] = [
           { path: '/configuracoes/horarios', element: <SchedulePage /> },
           { path: '/configuracoes/questionario', element: <QuestionnaireTemplatePage /> },
           { path: '/configuracoes/hevy', element: <HevySettingsPage /> },
+          { path: '/configuracoes/conexoes', element: <ConnectionsPage /> },
           { path: '/configuracoes/hevy/exercicios', element: <HevyExercisesPage /> },
           { path: '/settings/diagnostics', element: <DiagnosticsPage /> },
         ],

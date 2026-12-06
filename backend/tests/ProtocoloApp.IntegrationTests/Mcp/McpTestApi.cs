@@ -99,10 +99,10 @@ internal static partial class McpTestApi
         return (clientId, query["code"].ToString(), verifier);
     }
 
-    public static Task<HttpResponseMessage> TokenAsync(HttpClient client, params (string Key, string Value)[] fields)
+    public static async Task<HttpResponseMessage> TokenAsync(HttpClient client, params (string Key, string Value)[] fields)
     {
         using var form = new FormUrlEncodedContent(fields.Select(f => new KeyValuePair<string, string>(f.Key, f.Value)));
-        return client.PostAsync(new Uri("/oauth/token", UriKind.Relative), form);
+        return await client.PostAsync(new Uri("/oauth/token", UriKind.Relative), form);
     }
 
     public static async Task<(string AccessToken, string RefreshToken)> ExchangeAsync(HttpClient client, string clientId, string code, string verifier)
@@ -191,7 +191,7 @@ internal static partial class McpTestApi
         var created = await api.CreateDraftAsync(fileId, PlanKind.Protocol, Protocol);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         using var body = JsonDocument.Parse(await created.Content.ReadAsStringAsync());
-        var id = body.RootElement.GetProperty("id").GetGuid();
+        var id = body.RootElement.GetProperty("planVersionId").GetGuid();
         var activated = await api.ActivateAsync(id);
         Assert.Equal(HttpStatusCode.OK, activated.StatusCode);
         return api;

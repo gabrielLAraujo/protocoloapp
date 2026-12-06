@@ -24,7 +24,7 @@ function usePendingHevyExercises(): number {
   return online ? pending : 0
 }
 
-/** Configurações (menu "Mais"): reminders, their times, the update questionnaire, Hevy and the diagnostics. */
+/** Configurações (menu "Mais"): reminders, their times, the update questionnaire, Hevy, the connected apps and the diagnostics. */
 export function SettingsPage() {
   const pendingHevy = usePendingHevyExercises()
   return (
@@ -39,6 +39,7 @@ export function SettingsPage() {
           title="Hevy"
           trailing={pendingHevy > 0 ? <Chip tone="warn">{pendingHevy} para confirmar</Chip> : undefined}
         />
+        <ListRow to="/configuracoes/conexoes" title="Conexões" />
         <ListRow to="/settings/diagnostics" title="Diagnóstico" />
       </nav>
     </section>
