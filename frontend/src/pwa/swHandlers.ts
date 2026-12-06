@@ -3,8 +3,20 @@
  * type-checks with both the DOM and the WebWorker libs and the tests can run it in jsdom.
  */
 
-/** Navigations that must reach the network, never the cached app shell. */
-export const NAVIGATE_FALLBACK_DENYLIST: RegExp[] = [/^\/api\//, /^\/health/, /^\/openapi/, /^\/scalar/]
+/**
+ * Navigations that must reach the network, never the cached app shell. The Claude connector's server pages (the OAuth
+ * authorization page, its metadata and /mcp) are opened in the same browser as the installed app: without these entries
+ * the worker answers them with the shell and the app shows its 404.
+ */
+export const NAVIGATE_FALLBACK_DENYLIST: RegExp[] = [
+  /^\/api\//,
+  /^\/health/,
+  /^\/openapi/,
+  /^\/scalar/,
+  /^\/oauth\//,
+  /^\/\.well-known\//,
+  /^\/mcp(\/|$)/,
+]
 
 export const NOTIFICATION_TITLE = 'Protocolo'
 export const DEFAULT_URL = '/hoje'
