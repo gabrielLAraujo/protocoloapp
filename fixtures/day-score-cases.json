@@ -1,0 +1,409 @@
+{
+  "_comment": "Day score and diet rate shared by the front (frontend/src/domain/progress.ts: dayScore, buildDayInfo) and the server (DayScore). clock null = a closed day; otherwise today at that HH:mm.",
+  "cases": [
+    {
+      "name": "no plan: only the check-ins, nothing counts",
+      "day_type": "none",
+      "targets": [
+        {
+          "type": "checkin",
+          "key": "checkin_morning",
+          "time": "06:30"
+        },
+        {
+          "type": "checkin",
+          "key": "checkin_evening",
+          "time": "21:00"
+        }
+      ],
+      "statuses": {
+        "checkin:checkin_morning": "done"
+      },
+      "clock": null,
+      "cardio_optional": false,
+      "deviations": 0,
+      "expected": {
+        "score": {
+          "done": 0,
+          "partial": 0,
+          "planned": 0,
+          "ratio": null
+        },
+        "diet": {
+          "done": 0,
+          "partial": 0,
+          "planned": 0
+        }
+      }
+    },
+    {
+      "name": "closed training day with every kind of mark",
+      "day_type": "training",
+      "targets": [
+        {
+          "type": "meal",
+          "key": "ref1",
+          "time": "07:00"
+        },
+        {
+          "type": "meal",
+          "key": "ref2",
+          "time": "10:00"
+        },
+        {
+          "type": "meal",
+          "key": "ref3",
+          "time": "13:00"
+        },
+        {
+          "type": "meal",
+          "key": "ref4",
+          "time": "16:00"
+        },
+        {
+          "type": "protocol_item",
+          "key": "item_a",
+          "time": "07:00"
+        },
+        {
+          "type": "workout",
+          "key": "workout",
+          "time": "05:00"
+        },
+        {
+          "type": "checkin",
+          "key": "checkin_morning",
+          "time": "06:30"
+        },
+        {
+          "type": "checkin",
+          "key": "checkin_evening",
+          "time": "21:00"
+        }
+      ],
+      "statuses": {
+        "meal:ref1": "done",
+        "meal:ref2": "partial",
+        "meal:ref3": "missed",
+        "protocol_item:item_a": "done",
+        "workout:workout": "done",
+        "checkin:checkin_morning": "done"
+      },
+      "clock": null,
+      "cardio_optional": false,
+      "deviations": 0,
+      "expected": {
+        "score": {
+          "done": 4,
+          "partial": 1,
+          "planned": 8,
+          "ratio": 0.5625
+        },
+        "diet": {
+          "done": 1,
+          "partial": 1,
+          "planned": 4
+        }
+      }
+    },
+    {
+      "name": "today at 12:00 counts only what is marked or already due",
+      "day_type": "off",
+      "targets": [
+        {
+          "type": "meal",
+          "key": "ref1",
+          "time": "07:00"
+        },
+        {
+          "type": "meal",
+          "key": "ref2",
+          "time": "10:00"
+        },
+        {
+          "type": "meal",
+          "key": "ref3",
+          "time": "13:00"
+        },
+        {
+          "type": "meal",
+          "key": "ref4",
+          "time": "15:00"
+        },
+        {
+          "type": "protocol_item",
+          "key": "item_untimed",
+          "time": null
+        },
+        {
+          "type": "protocol_item",
+          "key": "item_done",
+          "time": null
+        },
+        {
+          "type": "protocol_item",
+          "key": "item_noon",
+          "time": "12:00"
+        },
+        {
+          "type": "checkin",
+          "key": "checkin_morning",
+          "time": "06:30"
+        },
+        {
+          "type": "checkin",
+          "key": "checkin_evening",
+          "time": "21:00"
+        }
+      ],
+      "statuses": {
+        "meal:ref1": "done",
+        "meal:ref4": "partial",
+        "protocol_item:item_done": "done"
+      },
+      "clock": "12:00",
+      "cardio_optional": false,
+      "deviations": 0,
+      "expected": {
+        "score": {
+          "done": 2,
+          "partial": 1,
+          "planned": 6,
+          "ratio": 0.4166666666666667
+        },
+        "diet": {
+          "done": 1,
+          "partial": 1,
+          "planned": 3
+        }
+      }
+    },
+    {
+      "name": "deviations count as planned diet targets not done",
+      "day_type": "off",
+      "targets": [
+        {
+          "type": "meal",
+          "key": "ref1",
+          "time": "07:00"
+        },
+        {
+          "type": "meal",
+          "key": "ref2",
+          "time": "12:00"
+        },
+        {
+          "type": "checkin",
+          "key": "checkin_morning",
+          "time": "06:30"
+        },
+        {
+          "type": "checkin",
+          "key": "checkin_evening",
+          "time": "21:00"
+        }
+      ],
+      "statuses": {
+        "meal:ref1": "done",
+        "meal:ref2": "done",
+        "checkin:checkin_morning": "done",
+        "checkin:checkin_evening": "done"
+      },
+      "clock": null,
+      "cardio_optional": false,
+      "deviations": 2,
+      "expected": {
+        "score": {
+          "done": 4,
+          "partial": 0,
+          "planned": 6,
+          "ratio": 0.6666666666666666
+        },
+        "diet": {
+          "done": 2,
+          "partial": 0,
+          "planned": 4
+        }
+      }
+    },
+    {
+      "name": "optional cardio left unmarked does not count",
+      "day_type": "training",
+      "targets": [
+        {
+          "type": "meal",
+          "key": "ref1",
+          "time": "07:00"
+        },
+        {
+          "type": "cardio",
+          "key": "cardio",
+          "time": "18:00"
+        },
+        {
+          "type": "workout",
+          "key": "workout",
+          "time": "06:00"
+        },
+        {
+          "type": "checkin",
+          "key": "checkin_morning",
+          "time": "06:30"
+        },
+        {
+          "type": "checkin",
+          "key": "checkin_evening",
+          "time": "21:00"
+        }
+      ],
+      "statuses": {
+        "meal:ref1": "done",
+        "workout:workout": "done"
+      },
+      "clock": null,
+      "cardio_optional": true,
+      "deviations": 0,
+      "expected": {
+        "score": {
+          "done": 2,
+          "partial": 0,
+          "planned": 4,
+          "ratio": 0.5
+        },
+        "diet": {
+          "done": 1,
+          "partial": 0,
+          "planned": 1
+        }
+      }
+    },
+    {
+      "name": "optional cardio marked missed still counts",
+      "day_type": "training",
+      "targets": [
+        {
+          "type": "meal",
+          "key": "ref1",
+          "time": "07:00"
+        },
+        {
+          "type": "cardio",
+          "key": "cardio",
+          "time": "18:00"
+        },
+        {
+          "type": "workout",
+          "key": "workout",
+          "time": "06:00"
+        },
+        {
+          "type": "checkin",
+          "key": "checkin_morning",
+          "time": "06:30"
+        },
+        {
+          "type": "checkin",
+          "key": "checkin_evening",
+          "time": "21:00"
+        }
+      ],
+      "statuses": {
+        "meal:ref1": "done",
+        "workout:workout": "done",
+        "cardio:cardio": "missed"
+      },
+      "clock": null,
+      "cardio_optional": true,
+      "deviations": 0,
+      "expected": {
+        "score": {
+          "done": 2,
+          "partial": 0,
+          "planned": 5,
+          "ratio": 0.4
+        },
+        "diet": {
+          "done": 1,
+          "partial": 0,
+          "planned": 1
+        }
+      }
+    },
+    {
+      "name": "no plan ignores deviations",
+      "day_type": "none",
+      "targets": [
+        {
+          "type": "checkin",
+          "key": "checkin_morning",
+          "time": "06:30"
+        },
+        {
+          "type": "checkin",
+          "key": "checkin_evening",
+          "time": "21:00"
+        }
+      ],
+      "statuses": {},
+      "clock": null,
+      "cardio_optional": false,
+      "deviations": 3,
+      "expected": {
+        "score": {
+          "done": 0,
+          "partial": 0,
+          "planned": 0,
+          "ratio": null
+        },
+        "diet": {
+          "done": 0,
+          "partial": 0,
+          "planned": 0
+        }
+      }
+    },
+    {
+      "name": "today with nothing due yet",
+      "day_type": "off",
+      "targets": [
+        {
+          "type": "meal",
+          "key": "ref1",
+          "time": "07:00"
+        },
+        {
+          "type": "protocol_item",
+          "key": "item_a",
+          "time": null
+        },
+        {
+          "type": "checkin",
+          "key": "checkin_morning",
+          "time": "06:30"
+        },
+        {
+          "type": "checkin",
+          "key": "checkin_evening",
+          "time": "21:00"
+        }
+      ],
+      "statuses": {},
+      "clock": "05:00",
+      "cardio_optional": false,
+      "deviations": 0,
+      "expected": {
+        "score": {
+          "done": 0,
+          "partial": 0,
+          "planned": 0,
+          "ratio": null
+        },
+        "diet": {
+          "done": 0,
+          "partial": 0,
+          "planned": 0
+        }
+      }
+    }
+  ]
+}

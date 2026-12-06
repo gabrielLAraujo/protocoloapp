@@ -9,10 +9,6 @@ public static class AuthEndpoints
     private const string InvalidCredentials = "E-mail ou senha inválidos.";
     private const string InvalidSession = "Sessão inválida ou expirada. Entre novamente.";
 
-    // Verified against when the e-mail does not exist, so a miss costs as much as a wrong password.
-    private static readonly AppUser DummyUser = new();
-    private static string? _dummyHash;
-
     public static void MapAuth(this IEndpointRouteBuilder api)
     {
         ArgumentNullException.ThrowIfNull(api);
@@ -26,30 +22,15 @@ public static class AuthEndpoints
         group.MapGet("/me", MeAsync);
     }
 
-    private static async Task<IResult> LoginAsync(LoginRequest? request, UserManager<AppUser> users, TokenService tokens, CancellationToken ct)
+    private static async Task<IResult> LoginAsync(LoginRequest? request, CredentialChecker credentials, TokenService tokens, CancellationToken ct)
     {
         if (request is null || string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrEmpty(request.Password))
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["credentials"] = ["Informe e-mail e senha."] });
 
-        var user = await users.FindByEmailAsync(request.Email);
+        var user = await credentials.CheckAsync(request.Email, request.Password);
         if (user is null)
-        {
-            _dummyHash ??= users.PasswordHasher.HashPassword(DummyUser, "dummy-password-for-timing");
-            users.PasswordHasher.VerifyHashedPassword(DummyUser, _dummyHash, request.Password);
-            return Unauthorized(InvalidCredentials);
-        }
-
-        // A locked account answers exactly like a wrong password.
-        if (await users.IsLockedOutAsync(user))
             return Unauthorized(InvalidCredentials);
 
-        if (!await users.CheckPasswordAsync(user, request.Password))
-        {
-            await users.AccessFailedAsync(user);
-            return Unauthorized(InvalidCredentials);
-        }
-
-        await users.ResetAccessFailedCountAsync(user);
         return Results.Ok(Issue(user, await tokens.IssueRefreshTokenAsync(user.Id, null, ct), tokens));
     }
 

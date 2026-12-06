@@ -25,6 +25,9 @@
     <!-- Hevy title matching cases, shared with the front (exerciseMatch.parity.test.ts). -->
     <None Include="..\..\..\fixtures\exercise-match-cases.json" Link="Fixtures\exercise-match-cases.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- Fictitious questionnaire template (no real questions), shared with the front. -->
+    <!-- Deterministic ids and the day score, shared with the front (ids.parity.test.ts, dayScore.parity.test.ts). -->
+    <None Include="..\..\..\fixtures\id-cases.json" Link="Fixtures\id-cases.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\fixtures\day-score-cases.json" Link="Fixtures\day-score-cases.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\fixtures\questionnaire-template.example.json" Link="Fixtures\questionnaire-template.example.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

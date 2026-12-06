@@ -8,6 +8,9 @@ Nada no momento.
 
 ## Feito
 
+- **Conector do Claude (MCP)** (branch `feat/conector-claude`): servidor MCP em `/mcp` com OAuth no próprio app; o Claude
+  consulta o dia e o ciclo e registra check-ins, marcações de Hoje, cardio e desvios; Configurações → Conexões para
+  desconectar ([spec](superpowers/specs/2026-12-05-conector-claude-design.md), [plano](superpowers/plans/2026-12-05-conector-claude.md)).
 - **Ajustes da aba Treino** (branch `feat/treino-ajustes`): gráficos até hoje quando a atualização atrasa, rótulo da
   primeira semana com a data de início real, servidor contando treino não finalizado com série válida (como o app) e
   remoção do código de registro de treino que sobrou.

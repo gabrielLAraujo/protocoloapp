@@ -50,6 +50,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>A fictitious encryption key (bytes 0..31 in base64), only for tests.</summary>
     public const string TestEncryptionKey = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=";
 
+    /// <summary>The connector's public origin in tests: the TestServer's own address.</summary>
+    public const string McpBaseUrl = "http://localhost";
+
     public string ConnectionString => _connectionString ?? throw new InvalidOperationException("The factory is not initialized yet.");
 
     public async Task InitializeAsync()
@@ -87,6 +90,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Hevy:Enabled", "false");
         builder.UseSetting("Integrations:EncryptionKey", TestEncryptionKey);
         builder.UseSetting("Auth:SigningKey", "test-only-signing-key-0123456789-abcdefghij");
+        // The Claude connector is on in tests (the TestServer's origin); McpDisabledTests turns it off.
+        builder.UseSetting("Mcp:Enabled", "true");
+        builder.UseSetting("Mcp:PublicBaseUrl", McpBaseUrl);
         builder.ConfigureTestServices(services =>
         {
             services.Replace(ServiceDescriptor.Singleton<IFileStorage>(Storage));
@@ -101,6 +107,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         var n = Interlocked.Increment(ref _ipCounter);
         var client = CreateClient();
+        client.DefaultRequestHeaders.Add("X-Forwarded-For", $"10.{(n >> 16) & 255}.{(n >> 8) & 255}.{n & 255}");
+        return client;
+    }
+
+    /// <summary>A client with its own IP that does not follow redirects (the OAuth authorization page answers 302).</summary>
+    public HttpClient CreateNoRedirectClientWithOwnIp()
+    {
+        var n = Interlocked.Increment(ref _ipCounter);
+        var client = CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
         client.DefaultRequestHeaders.Add("X-Forwarded-For", $"10.{(n >> 16) & 255}.{(n >> 8) & 255}.{n & 255}");
         return client;
     }

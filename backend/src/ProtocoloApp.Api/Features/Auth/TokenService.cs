@@ -28,20 +28,38 @@ public sealed class TokenService(AppDbContext db, IOptions<AuthOptions> options,
     {
         ArgumentNullException.ThrowIfNull(user);
 
+        return CreateAccessToken(
+            user,
+            options.Value.Audience,
+            AccessTokenLifetime,
+            [new Claim(JwtRegisteredClaimNames.Email, user.Email ?? "")]);
+    }
+
+    /// <summary>
+    /// An access token for another audience (the MCP connector: <c>aud</c> = its resource URL), with its own lifetime and extra
+    /// claims (<c>scope</c>, <c>client_id</c>). Same issuer and key as the app's tokens; the audience keeps them apart.
+    /// </summary>
+    public (string Token, DateTimeOffset ExpiresAt) CreateAccessToken(
+        AppUser user, string audience, TimeSpan lifetime, IEnumerable<Claim> extraClaims)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        ArgumentException.ThrowIfNullOrEmpty(audience);
+        ArgumentNullException.ThrowIfNull(extraClaims);
+
         var settings = options.Value;
         var now = clock.GetUtcNow();
-        var expiresAt = now + AccessTokenLifetime;
+        var expiresAt = now + lifetime;
 
         var descriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(
             [
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-                new Claim(JwtRegisteredClaimNames.Email, user.Email ?? ""),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                .. extraClaims,
             ]),
             Issuer = settings.Issuer,
-            Audience = settings.Audience,
+            Audience = audience,
             NotBefore = now.UtcDateTime,
             Expires = expiresAt.UtcDateTime,
             SigningCredentials = new SigningCredentials(
@@ -53,7 +71,11 @@ public sealed class TokenService(AppDbContext db, IOptions<AuthOptions> options,
 
     /// <summary>Creates a refresh token (a new family when <paramref name="familyId"/> is null) and returns its raw value, shown only once.</summary>
     public async Task<string> IssueRefreshTokenAsync(Guid userId, Guid? familyId = null, CancellationToken cancellationToken = default) =>
-        (await IssueAsync(userId, familyId ?? Guid.CreateVersion7(), cancellationToken)).Raw;
+        (await IssueAsync(userId, familyId ?? Guid.CreateVersion7(), null, cancellationToken)).Raw;
+
+    /// <summary>Creates the first refresh token of a family issued to an OAuth client (the MCP connector).</summary>
+    public async Task<string> IssueRefreshTokenAsync(Guid userId, Guid familyId, Guid oauthClientId, CancellationToken cancellationToken) =>
+        (await IssueAsync(userId, familyId, oauthClientId, cancellationToken)).Raw;
 
     /// <summary>
     /// Spends <paramref name="rawToken"/> and issues the next one in its family. A token that was already spent is a reuse
@@ -63,9 +85,23 @@ public sealed class TokenService(AppDbContext db, IOptions<AuthOptions> options,
     /// token stays alive; using the earlier one afterwards is a reuse).
     /// </summary>
     /// <exception cref="InvalidRefreshTokenException">Unknown, expired, revoked or reused token.</exception>
-    public async Task<(Guid UserId, string RefreshToken)> RotateAsync(string rawToken, CancellationToken cancellationToken = default)
+    public Task<(Guid UserId, string RefreshToken)> RotateAsync(string rawToken, CancellationToken cancellationToken = default) =>
+        RotateCoreAsync(rawToken, null, cancellationToken);
+
+    /// <summary>
+    /// <see cref="RotateAsync"/> for a token of an OAuth client: the token must belong to a family issued to
+    /// <paramref name="oauthClientId"/>. A token of another client (or of the app) fails without revoking anything.
+    /// </summary>
+    /// <exception cref="InvalidRefreshTokenException">Unknown, expired, revoked, reused or another client's token.</exception>
+    public Task<(Guid UserId, string RefreshToken)> RotateForClientAsync(string rawToken, Guid oauthClientId, CancellationToken cancellationToken) =>
+        RotateCoreAsync(rawToken, oauthClientId, cancellationToken);
+
+    private async Task<(Guid UserId, string RefreshToken)> RotateCoreAsync(string rawToken, Guid? oauthClientId, CancellationToken cancellationToken)
     {
         var token = await FindAsync(rawToken, cancellationToken) ?? throw new InvalidRefreshTokenException();
+        // The app's refresh and the connector's refresh never accept each other's tokens; nothing is revoked (no reuse here).
+        if (token.OAuthClientId != oauthClientId)
+            throw new InvalidRefreshTokenException();
         var now = clock.GetUtcNow();
 
         // Rotation and family revocation serialize on the family's advisory lock, so a token issued here can never
@@ -124,7 +160,7 @@ public sealed class TokenService(AppDbContext db, IOptions<AuthOptions> options,
     /// <summary>Issues the next token of <paramref name="token"/>'s family and records it as its successor.</summary>
     private async Task<string> IssueSuccessorAsync(RefreshToken token, CancellationToken cancellationToken)
     {
-        var (nextId, nextRaw) = await IssueAsync(token.UserId, token.FamilyId, cancellationToken);
+        var (nextId, nextRaw) = await IssueAsync(token.UserId, token.FamilyId, token.OAuthClientId, cancellationToken);
         await db.RefreshTokens.Where(t => t.Id == token.Id)
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.ReplacedById, nextId), cancellationToken);
         return nextRaw;
@@ -143,7 +179,29 @@ public sealed class TokenService(AppDbContext db, IOptions<AuthOptions> options,
         await transaction.CommitAsync(cancellationToken);
     }
 
-    private async Task<(Guid Id, string Raw)> IssueAsync(Guid userId, Guid familyId, CancellationToken cancellationToken)
+    /// <summary>Revokes a whole family by its id (a replayed authorization code takes down what it issued). Idempotent.</summary>
+    public async Task RevokeFamilyByIdAsync(Guid familyId, CancellationToken cancellationToken = default)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await LockFamilyAsync(familyId, cancellationToken);
+        await RevokeFamilyRowsAsync(familyId, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    /// <summary>Revokes every live refresh token of <paramref name="userId"/> issued to an OAuth client ("Desconectar").</summary>
+    public async Task RevokeClientFamiliesAsync(Guid oauthClientId, Guid userId, CancellationToken cancellationToken = default)
+    {
+        var now = clock.GetUtcNow();
+        await db.RefreshTokens
+            .Where(t => t.OAuthClientId == oauthClientId && t.UserId == userId && t.RevokedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), cancellationToken);
+    }
+
+    /// <summary>The OAuth client of a refresh token, or null (unknown token, or a token of the app).</summary>
+    public async Task<Guid?> FindClientOfAsync(string rawToken, CancellationToken cancellationToken = default) =>
+        (await FindAsync(rawToken, cancellationToken))?.OAuthClientId;
+
+    private async Task<(Guid Id, string Raw)> IssueAsync(Guid userId, Guid familyId, Guid? oauthClientId, CancellationToken cancellationToken)
     {
         var raw = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(RefreshTokenBytes));
         var id = Guid.CreateVersion7();
@@ -152,6 +210,7 @@ public sealed class TokenService(AppDbContext db, IOptions<AuthOptions> options,
             Id = id,
             UserId = userId,
             FamilyId = familyId,
+            OAuthClientId = oauthClientId,
             TokenHash = Hash(raw),
             ExpiresAt = clock.GetUtcNow() + RefreshTokenLifetime,
         });
