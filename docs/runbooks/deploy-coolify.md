@@ -316,6 +316,32 @@ Sem treinos chegando: veja em Configurações → Hevy a "Última tentativa falh
 (401/403 = chave recusada ou conta sem Pro; 429 = limite do Hevy, a próxima rodada tenta de novo). Os logs trazem só
 contagens, status e tipos de erro: nunca a chave nem o conteúdo dos treinos.
 
+## 11. Conector do Claude (MCP)
+
+Com o conector ligado, o Claude (chat, app do celular, voz) consulta o dia e o ciclo e registra check-ins, marcações de
+Hoje, cardio e desvios. O acesso é por OAuth no próprio app: ao conectar, o Claude abre a tela de login do ProtocoloApp.
+Spec: `docs/superpowers/specs/2026-12-05-conector-claude-design.md`.
+
+1. **Variáveis no Coolify** (runtime, sem "Available at Buildtime"), depois redeploy:
+   - `Mcp__Enabled` = `true`;
+   - `Mcp__PublicBaseUrl` = `https://protocolo.frauchesgabriel.work` (sem barra no fim; na prévia de um PR, a URL da prévia).
+
+   Opcionais: `Mcp__MaxDaysBack` (35), `Mcp__AccessTokenMinutes` (60) e `Mcp__AllowedRedirectUris__0`, `__1`… (padrão: os
+   dois callbacks do Claude). Sem `Mcp__Enabled=true`, `/mcp`, `/oauth/*` e os `/.well-known` respondem 404.
+2. **Cloudflare:** `/mcp`, `/oauth/*` e `/.well-known/*` não podem ter cache nem desafio de bot (Bot Fight Mode, WAF
+   gerenciado): `register`, `token` e `/mcp` são chamados pelos servidores da Anthropic. Se houver regra assim, abra exceção
+   para esses caminhos.
+3. **Conferir:** `https://protocolo.frauchesgabriel.work/.well-known/oauth-authorization-server` devolve o JSON com
+   `issuer` igual a `Mcp__PublicBaseUrl`, e `POST /mcp` sem token responde 401 com `WWW-Authenticate: Bearer
+   resource_metadata=...`.
+4. **Conectar:** claude.ai → Configurações → Conectores → **Adicionar conector personalizado** → URL
+   `https://protocolo.frauchesgabriel.work/mcp` → **Conectar** → e-mail e senha do app → **Permitir**. Ligue o conector na
+   conversa; ele vale também no app do celular.
+5. **Desconectar:** no app, Configurações → Conexões → **Desconectar**. O Claude perde o acesso na hora.
+
+Os logs do conector trazem só a ferramenta, o resultado e a duração (`MCP tool get_day: ok in 42 ms.`) e, no OAuth, o tipo
+de grant e o código do erro: nunca códigos, tokens, senhas ou o conteúdo dos registros.
+
 ## Verificação pós-deploy
 
 Critérios do spec (seção 9.1). Marque um a um.

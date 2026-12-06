@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Encodings.Web;
+using System.Text.Unicode;
 using Microsoft.AspNetCore.Antiforgery;
 
 namespace ProtocoloApp.Api.Features.OAuth;
@@ -11,6 +12,9 @@ namespace ProtocoloApp.Api.Features.OAuth;
 public static class AuthorizePage
 {
     public const string StylePath = "/oauth/style.css";
+
+    // Escapes the HTML-significant characters but keeps pt-BR letters readable (the default encoder escapes every non-ASCII one).
+    private static readonly HtmlEncoder Encoder = HtmlEncoder.Create(UnicodeRanges.BasicLatin, UnicodeRanges.Latin1Supplement, UnicodeRanges.GeneralPunctuation);
 
     // Same sober palette as the app's light theme.
     public const string Css = """
@@ -39,7 +43,7 @@ public static class AuthorizePage
         ArgumentNullException.ThrowIfNull(redirectUri);
 
         var tokens = antiforgery.GetAndStoreTokens(http);
-        var e = HtmlEncoder.Default;
+        var e = Encoder;
         var html = new StringBuilder();
         html.Append("<h1>Conectar o Claude ao ProtocoloApp</h1>");
         html.Append("<p><span class=\"client\">").Append(e.Encode(clientName)).Append("</span> poderá ver o seu dia e o ciclo e registrar check-ins, ")
@@ -73,7 +77,7 @@ public static class AuthorizePage
     {
         ArgumentNullException.ThrowIfNull(http);
 
-        var body = "<h1>Não foi possível conectar</h1><p class=\"error\" role=\"alert\">" + HtmlEncoder.Default.Encode(message)
+        var body = "<h1>Não foi possível conectar</h1><p class=\"error\" role=\"alert\">" + Encoder.Encode(message)
             + "</p><p>Volte ao Claude e tente conectar de novo.</p>";
         return Page(http, body, statusCode, null);
     }

@@ -152,6 +152,22 @@ A chave vai uma vez ao servidor, que a guarda cifrada (AES-GCM) com `Integration
 variável só obriga a informar a chave do Hevy de novo. `Hevy__Enabled=false` desliga a sincronização automática. Passo a
 passo no [runbook](docs/runbooks/deploy-coolify.md#10-hevy-importação-de-treinos).
 
+## Conector do Claude
+
+Com `Mcp__Enabled=true` (ver o [runbook](docs/runbooks/deploy-coolify.md#11-conector-do-claude-mcp)), o app vira um conector
+do Claude: em claude.ai → Configurações → Conectores → **Adicionar conector personalizado**, a URL
+`https://protocolo.frauchesgabriel.work/mcp`. Ao conectar, o Claude abre a tela de login do ProtocoloApp (OAuth com PKCE);
+depois, pelo chat ou por voz, ele:
+
+- consulta o dia (`get_day`) e o ciclo (`get_cycle_summary`);
+- marca refeições e itens do protocolo (`mark_targets`), registra cardio (`log_cardio`) e desvios (`add_diet_deviation`,
+  `remove_diet_deviation`);
+- salva o check-in da manhã e da noite (`save_morning_checkin`, `save_evening_checkin`; a noite pode ser só água).
+
+Tudo passa pelas regras do sync (mesmos ids determinísticos, last-write-wins): os aparelhos recebem pelo pull. Treino
+continua só pelo Hevy. O Claude vê os nomes dos itens do protocolo quando consulta o dia. **Configurações → Conexões**
+desconecta na hora.
+
 ## Documentação
 
 | O quê | Onde |
@@ -167,6 +183,8 @@ passo no [runbook](docs/runbooks/deploy-coolify.md#10-hevy-importação-de-trein
 | Plano da sincronização com o Hevy | [docs/superpowers/plans/2026-10-24-hevy.md](docs/superpowers/plans/2026-10-24-hevy.md) |
 | Spec do Treino só para consulta e poses | [docs/superpowers/specs/2026-11-20-treino-consulta-design.md](docs/superpowers/specs/2026-11-20-treino-consulta-design.md) |
 | Plano do Treino só para consulta e poses | [docs/superpowers/plans/2026-11-20-treino-consulta.md](docs/superpowers/plans/2026-11-20-treino-consulta.md) |
+| Spec do Conector do Claude (MCP) | [docs/superpowers/specs/2026-12-05-conector-claude-design.md](docs/superpowers/specs/2026-12-05-conector-claude-design.md) |
+| Plano do Conector do Claude (MCP) | [docs/superpowers/plans/2026-12-05-conector-claude.md](docs/superpowers/plans/2026-12-05-conector-claude.md) |
 | Backlog (feito e pendente) | [docs/backlog.md](docs/backlog.md) |
 | Plano da Fundação | [docs/superpowers/plans/2026-10-18-fundacao.md](docs/superpowers/plans/2026-10-18-fundacao.md) |
 | Deploy no Coolify (passo a passo) | [docs/runbooks/deploy-coolify.md](docs/runbooks/deploy-coolify.md) |
