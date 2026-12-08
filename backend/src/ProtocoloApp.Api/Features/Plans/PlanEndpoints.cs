@@ -456,7 +456,7 @@ public static class PlanEndpoints
     }
 
     /// <summary>Suggested new exercises: a usable name and a known muscle group each (catalog links that are gone are dropped, not rejected); keys are <c>newExercises[i].name|group</c>.</summary>
-    private static Dictionary<string, string[]> ValidateSuggestions(IReadOnlyList<NewExerciseSuggestion?> suggestions)
+    internal static Dictionary<string, string[]> ValidateSuggestions(IReadOnlyList<NewExerciseSuggestion?> suggestions)
     {
         var problems = new Dictionary<string, string[]>();
         if (suggestions.Count > MaxNewExercises)
@@ -481,7 +481,7 @@ public static class PlanEndpoints
     /// The document read through <see cref="PlanDocuments.TryRead{T}"/> and written back in its canonical form; null with
     /// field errors when it does not read or goes over a size cap (<see cref="PlanDocumentRules.CheckCounts(WorkoutDocument, Action{string, string})"/>).
     /// </summary>
-    private static JsonElement? Normalize(PlanKind kind, JsonElement document, out Dictionary<string, string[]> errors)
+    internal static JsonElement? Normalize(PlanKind kind, JsonElement document, out Dictionary<string, string[]> errors)
     {
         errors = [];
         var tooLarge = new Dictionary<string, string[]>(StringComparer.Ordinal);

@@ -56,6 +56,28 @@ public sealed class McpToolArgs(IDictionary<string, JsonElement>? values)
         throw Invalid(name);
     }
 
+    public bool? Bool(string name)
+    {
+        if (!_values.TryGetValue(name, out var value) || value.ValueKind == JsonValueKind.Null)
+            return null;
+        return value.ValueKind switch
+        {
+            JsonValueKind.True => true,
+            JsonValueKind.False => false,
+            _ => throw Invalid(name),
+        };
+    }
+
+    /// <summary>A JSON object argument (a whole plan document); null when absent or <c>null</c>.</summary>
+    public JsonElement? Object(string name)
+    {
+        if (!_values.TryGetValue(name, out var value) || value.ValueKind == JsonValueKind.Null)
+            return null;
+        if (value.ValueKind != JsonValueKind.Object)
+            throw Invalid(name);
+        return value;
+    }
+
     public IReadOnlyList<JsonElement> Objects(string name)
     {
         if (!_values.TryGetValue(name, out var value) || value.ValueKind == JsonValueKind.Null)

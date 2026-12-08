@@ -63,6 +63,12 @@ public static class McpTools
                 McpToolCatalog.LogCardio => await McpWriteTools.LogCardioAsync(context, args, ct),
                 McpToolCatalog.AddDietDeviation => await McpWriteTools.AddDietDeviationAsync(context, args, ct),
                 McpToolCatalog.RemoveDietDeviation => await McpWriteTools.RemoveDietDeviationAsync(context, args, ct),
+                McpToolCatalog.GetPlan => await McpPlanTools.GetPlanAsync(context, args, ct),
+                McpToolCatalog.SavePlanDraft => await McpPlanTools.SavePlanDraftAsync(context, args, ct),
+                McpToolCatalog.ActivatePlan => await McpPlanTools.ActivatePlanAsync(context, args, ct),
+                McpToolCatalog.SetCycleDates => await McpPlanTools.SetCycleDatesAsync(context, args, ct),
+                McpToolCatalog.GetSchedule => await McpPlanTools.GetScheduleAsync(context, ct),
+                McpToolCatalog.SetSchedule => await McpPlanTools.SetScheduleAsync(context, args, ct),
                 _ => throw new McpToolException("unknown_tool", "Ferramenta desconhecida."),
             };
 
