@@ -296,10 +296,10 @@ public static class McpWriteTools
         return Change(AdherenceLogSyncHandler.EntityName, id, SyncOp.Upsert, SyncPayload.Write(payload), context.Now);
     }
 
-    private static SyncChange Change(string entity, Guid id, SyncOp op, JsonElement? payload, DateTimeOffset at) => new(entity, id, op, payload, at);
+    internal static SyncChange Change(string entity, Guid id, SyncOp op, JsonElement? payload, DateTimeOffset at) => new(entity, id, op, payload, at);
 
     /// <summary>All or nothing; a rejected change becomes a rule error with the sync code.</summary>
-    private static async Task ApplyAtomicAsync(McpToolContext context, IReadOnlyList<SyncChange> changes, CancellationToken ct)
+    internal static async Task ApplyAtomicAsync(McpToolContext context, IReadOnlyList<SyncChange> changes, CancellationToken ct)
     {
         var results = await context.Push.ApplyAsync(context.UserId, changes, ct, atomic: true);
         var rejected = results.FirstOrDefault(r => r.Status == SyncResultStatus.Rejected);

@@ -43,7 +43,7 @@ public static class DayPlanner
 
     private const string WithMealPrefix = "with_meal:";
 
-    private static readonly string[] TimingSlots = ["fasting", "after_meal", "before_bed", "pre_workout", "intra_workout", "post_workout"];
+    internal static readonly string[] TimingSlots = ["fasting", "after_meal", "before_bed", "pre_workout", "intra_workout", "post_workout"];
 
     private static readonly string[] WeekdayKeys = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
